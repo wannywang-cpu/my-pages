@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Custody Business Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080c;
+  --s1: #0f1118;
+  --s2: #161a24;
+  --bd: #1e2232;
+  --bd2: #252b3d;
+  --text: #dde2f0;
+  --dim: #6b7494;
+  --muted: #363d55;
+  --gold: #f0a500;
+  --gold-d: rgba(240,165,0,0.1);
+  --blue: #4a9eff;
+  --blue-d: rgba(74,158,255,0.1);
+  --green: #2ecc8a;
+  --green-d: rgba(46,204,138,0.1);
+  --purple: #9b7cf4;
+  --purple-d: rgba(155,124,244,0.1);
+  --red: #ff5f6d;
+  --red-d: rgba(255,95,109,0.1);
+  --teal: #00c9a7;
+  --teal-d: rgba(0,201,167,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.65; overflow-x: hidden; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 100px; }
+
+/* BG GRID */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: linear-gradient(rgba(74,158,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(74,158,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none; z-index: 0;
+}
+.wrap { position: relative; z-index: 1; }
+
+/* HERO */
+.hero { padding: 72px 0 56px; border-bottom: 1px solid var(--bd); margin-bottom: 0; }
+.eyebrow { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: linear-gradient(90deg, var(--gold), var(--blue)); }
+.hero h1 { font-family: 'Space Mono', monospace; font-size: clamp(22px, 3.5vw, 38px); font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; margin-bottom: 14px; }
+.hero h1 span { background: linear-gradient(120deg, var(--gold) 0%, var(--blue) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-sub { color: var(--dim); font-size: 14px; max-width: 580px; margin-bottom: 32px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc-item { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.5px; padding: 5px 12px; border-radius: 2px; border: 1px solid var(--bd2); color: var(--dim); background: var(--s1); cursor: default; }
+
+/* SECTION */
+.section { padding-top: 56px; }
+.sec-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+.sec-label .num { color: var(--gold); }
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--bd); }
+.sec-title { font-family: 'Space Mono', monospace; font-size: clamp(16px, 2.5vw, 22px); font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px; }
+.sec-desc { color: var(--dim); font-size: 13.5px; max-width: 700px; margin-bottom: 28px; line-height: 1.8; }
+
+/* CARD BASE */
+.card { background: var(--s1); border: 1px solid var(--bd); border-radius: 12px; padding: 24px 20px; }
+.card-sm { background: var(--s1); border: 1px solid var(--bd); border-radius: 10px; padding: 18px 16px; }
+
+/* GRID LAYOUTS */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.g32 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+@media(max-width:780px){ .g2,.g3,.g32 { grid-template-columns: 1fr; } }
+@media(max-width:640px){ .g4 { grid-template-columns: 1fr 1fr; } }
+
+/* CHIPS */
+.chip { display: inline-block; font-family: 'Space Mono', monospace; font-size: 9px; padding: 2px 8px; border-radius: 2px; margin: 2px 2px 2px 0; }
+.c-gold   { background: var(--gold-d);   color: var(--gold);   border: 1px solid rgba(240,165,0,0.2); }
+.c-blue   { background: var(--blue-d);   color: var(--blue);   border: 1px solid rgba(74,158,255,0.2); }
+.c-green  { background: var(--green-d);  color: var(--green);  border: 1px solid rgba(46,204,138,0.2); }
+.c-purple { background: var(--purple-d); color: var(--purple); border: 1px solid rgba(155,124,244,0.2); }
+.c-red    { background: var(--red-d);    color: var(--red);    border: 1px solid rgba(255,95,109,0.2); }
+.c-teal   { background: var(--teal-d);   color: var(--teal);   border: 1px solid rgba(0,201,167,0.2); }
+
+/* COLOR ACCENTS */
+.accent-top-gold   { border-top: 2px solid var(--gold); }
+.accent-top-blue   { border-top: 2px solid var(--blue); }
+.accent-top-green  { border-top: 2px solid var(--green); }
+.accent-top-purple { border-top: 2px solid var(--purple); }
+.accent-top-teal   { border-top: 2px solid var(--teal); }
+.accent-top-red    { border-top: 2px solid var(--red); }
+
+/* CARD LABELS */
+.card-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+.card-label.gold   { color: var(--gold); }
+.card-label.blue   { color: var(--blue); }
+.card-label.green  { color: var(--green); }
+.card-label.purple { color: var(--purple); }
+.card-label.teal   { color: var(--teal); }
+.card-label.red    { color: var(--red); }
+.card h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.2px; }
+.card p, .card-sm p { font-size: 12.5px; color: var(--dim); line-height: 1.75; }
+
+/* BULLET LIST */
+.blist { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.blist li { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--dim); line-height: 1.6; }
+.blist li::before { content: '&mdash;'; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 3px; flex-shrink: 0; }
+
+/* TABLE */
+.tbl-wrap { border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--s2); }
+th { padding: 12px 16px; text-align: left; font-family: 'Space Mono', monospace; font-size: 9.5px; letter-spacing: 1px; color: var(--dim); font-weight: 400; border-bottom: 1px solid var(--bd); white-space: nowrap; }
+td { padding: 11px 16px; border-bottom: 1px solid var(--bd); vertical-align: top; line-height: 1.6; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.015); }
+td:first-child { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--dim); white-space: nowrap; }
+.th-gold   { color: var(--gold) !important; }
+.th-blue   { color: var(--blue) !important; }
+.th-green  { color: var(--green) !important; }
+.th-purple { color: var(--purple) !important; }
+.v-gold   { color: #ffd07a; }
+.v-blue   { color: #92c8ff; }
+.v-green  { color: #80e8bf; }
+.v-purple { color: #c9bbff; }
+
+/* FLOW DIAGRAM */
+.flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 4px; }
+.flow-step { flex: 1; min-width: 120px; background: var(--s1); border: 1px solid var(--bd); padding: 18px 14px; text-align: center; position: relative; }
+.flow-step:not(:last-child)::after { content: '&rarr;'; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); font-family: 'Space Mono', monospace; font-size: 14px; color: var(--muted); z-index: 2; }
+.flow-step:first-child { border-radius: 10px 0 0 10px; }
+.flow-step:last-child  { border-radius: 0 10px 10px 0; }
+.flow-icon { font-size: 22px; margin-bottom: 8px; }
+.flow-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1px; color: var(--dim); text-transform: uppercase; margin-bottom: 4px; }
+.flow-desc { font-size: 11px; color: var(--muted); }
+
+/* INLINE HIGHLIGHT */
+strong { color: var(--text); font-weight: 600; }
+.hl-gold   { color: var(--gold); font-weight: 600; }
+.hl-blue   { color: var(--blue); font-weight: 600; }
+.hl-green  { color: var(--green); font-weight: 600; }
+.hl-teal   { color: var(--teal); font-weight: 600; }
+
+/* FOOTER */
+.footer { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--bd); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-note { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.hero { animation: fadeUp .5s ease both; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="eyebrow"><span class="num">RESEARCH NOTE</span> Crypto Custody Business Analysis</div>
+  <h1>Institutional Crypto Asset Custody<br><span>Full Business Logic Breakdown</span></h1>
+  <p class="hero-sub">From private key management to off-exchange settlement, from compliance architecture to value-added services — a systematic breakdown of the core business characteristics, technical framework, and commercial model of Crypto Custody.</p>
+  <div class="toc">
+    <span class="toc-item">&#x2460; Business Fundamentals</span>
+    <span class="toc-item">&#x2461; Wallet Architecture</span>
+    <span class="toc-item">&#x2462; Off-Exchange Settlement</span>
+    <span class="toc-item">&#x2463; Value-Added Services</span>
+    <span class="toc-item">&#x2464; Risk Management</span>
+    <span class="toc-item">&#x2465; Business Model</span>
+  </div>
+</div>
+
+
+<!-- ══ 1. Business Fundamentals ══ -->
+<div class="section">
+  <div class="sec-label"><span class="num">01</span> Business Fundamentals</div>
+  <div class="sec-title">What Does Custody Actually Custody?</div>
+  <p class="sec-desc">Ownership of blockchain assets is equivalent to control of private keys. The core value of institutional custody is: managing private keys on behalf of institutional clients while ensuring asset security and liquidity, and providing auditable, compliant proof of assets.</p>
+
+  <div class="g2" style="margin-bottom:14px;">
+    <div class="card accent-top-gold">
+      <div class="card-label gold">Traditional Finance vs Crypto Custody</div>
+      <h4>The Fundamental Difference</h4>
+      <p>Traditional custody (brokers, banks) safeguards <strong>ledger records</strong> — the assets themselves sit at a central clearing institution. Crypto custody safeguards <strong>private keys</strong> — the private key is the actual control over the asset. Unlike traditional finance, there is no "ledger correction" mechanism; if a private key is lost, the asset is permanently unrecoverable.</p>
+      <ul class="blist" style="margin-top:12px;">
+        <li>Private key = the sole proof of ownership for crypto assets</li>
+        <li>No central authority can "reset" or "recover" it</li>
+        <li>Institutional custody must eliminate single points of failure</li>
+      </ul>
+    </div>
+    <div class="card accent-top-blue">
+      <div class="card-label blue">Why Institutions Need Third-Party Custody</div>
+      <h4>Three Core Drivers</h4>
+      <ul class="blist" style="margin-top:4px;">
+        <li><strong>Security</strong>: Self-managing private keys exposes institutions to hacking, insider theft, and disaster loss — most institutions lack the capacity to build a complete security infrastructure</li>
+        <li><strong>Compliance</strong>: Regulators (SEC, MAS, etc.) require institutional investors to use regulated Qualified Custodians</li>
+        <li><strong>Operations</strong>: Multi-chain multi-asset management, multi-sig authorization workflows, audit reports, insurance coverage — all require professional infrastructure</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Flow: Asset Control Chain -->
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-icon">&#127963;&#65039;</div>
+      <div class="flow-label">Institution</div>
+      <div class="flow-desc">Applies for custody, completes KYC/AML</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">&#128273;</div>
+      <div class="flow-label">Key Generation</div>
+      <div class="flow-desc">MPC sharding — no single complete key exists</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">&#128450;&#65039;</div>
+      <div class="flow-label">Secure Storage</div>
+      <div class="flow-desc">Cold/warm/hot wallet tiers, geographic isolation</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">&#9989;</div>
+      <div class="flow-label">Tx Approval</div>
+      <div class="flow-desc">Multi-layer signing policy + approval workflow</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">&#128203;</div>
+      <div class="flow-label">Audit Report</div>
+      <div class="flow-desc">On-chain visibility, regular PoR attestation</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ 2. Wallet Architecture ══ -->
+<div class="section">
+  <div class="sec-label"><span class="num">02</span> Wallet Architecture</div>
+  <div class="sec-title">Cold-Warm-Hot Tiered Storage System</div>
+  <p class="sec-desc">Institutional custody is not a single wallet — it's a three-tier cold-warm-hot storage architecture built to balance different security and liquidity requirements.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th class="th-blue">Cold Wallet</th>
+          <th class="th-gold">Warm Wallet</th>
+          <th class="th-green">Hot Wallet</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Network Status</td>
+          <td class="v-blue">Fully offline (air-gapped)</td>
+          <td class="v-gold">Semi-offline; signing performed offline</td>
+          <td class="v-green">Always online; automated signing</td>
+        </tr>
+        <tr>
+          <td>Security Level</td>
+          <td><span class="chip c-blue">Highest</span> FIPS 140-3 certified hardware</td>
+          <td><span class="chip c-gold">High</span> Periodic external sync</td>
+          <td><span class="chip c-green">Medium</span> Speed-first</td>
+        </tr>
+        <tr>
+          <td>Withdrawal Speed</td>
+          <td class="v-blue">Hours (requires manual dual-sign)</td>
+          <td class="v-gold">Minutes to hours</td>
+          <td class="v-green">Instant or minutes</td>
+        </tr>
+        <tr>
+          <td>Use Case</td>
+          <td>Long-term reserves, large stable holdings</td>
+          <td>Mid-frequency trading pools, daily reserves</td>
+          <td>High-frequency trading, DeFi ops, payments</td>
+        </tr>
+        <tr>
+          <td>Typical Allocation</td>
+          <td>Usually 80&ndash;95% of assets</td>
+          <td>5&ndash;15%</td>
+          <td>1&ndash;5%</td>
+        </tr>
+        <tr>
+          <td>Product Examples</td>
+          <td>Ceffu Qualified Wallet<br>Copper Cold Vault<br>Fireblocks Cold Vault</td>
+          <td>Copper Warm Vault<br>Fireblocks Warm Vault</td>
+          <td>Ceffu Prime Wallet<br>Copper Hot Vault<br>Fireblocks Treasury</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="g2" style="margin-top:14px;">
+    <div class="card">
+      <div class="card-label blue">Segregated Custody</div>
+      <h4>Dedicated on-chain address per client</h4>
+      <p>The institutional custody standard is to assign each client their own <strong>dedicated on-chain wallet address</strong> — not a shared omnibus pool. This ensures: assets are on-chain visible and auditable, client assets are completely isolated from the custodian's own assets, and ownership is clear in the event of bankruptcy.</p>
+    </div>
+    <div class="card">
+      <div class="card-label gold">Disaster Recovery</div>
+      <h4>Mechanism against private key loss</h4>
+      <p>Unlike smart contract wallets, MPC custodians pre-establish <strong>key shard backups</strong> and disaster recovery plans. Key shards are stored across geographically isolated secure facilities. Even if a single facility is destroyed, signing capability can be reconstructed from other shards — ensuring assets are never lost.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ 3. Off-Exchange Settlement ══ -->
+<div class="section">
+  <div class="sec-label"><span class="num">03</span> Off-Exchange Settlement</div>
+  <div class="sec-title">Off-Exchange Settlement — Eliminating Counterparty Risk</div>
+  <p class="sec-desc">When institutions trade on exchanges, the traditional approach requires <strong>pre-depositing assets into the exchange</strong>. If the exchange is hacked or goes bankrupt (as with FTX), those assets become unrecoverable. Off-exchange settlement uses custody technology to completely sever this risk.</p>
+
+  <div class="g2" style="margin-bottom:14px;">
+    <div class="card accent-top-red">
+      <div class="card-label red">The Problem with the Traditional Model</div>
+      <h4>Assets must be held by the exchange</h4>
+      <ul class="blist" style="margin-top:4px;">
+        <li>Assets transferred into exchange hot wallets before trading — the exchange itself becomes the custodian</li>
+        <li>Exchange bankruptcy (e.g. FTX) &rarr; assets frozen and unrecoverable</li>
+        <li>Exchange hack (e.g. Mt. Gox) &rarr; assets directly lost</li>
+        <li>Capital fragmented across multiple exchanges — <strong>low capital efficiency</strong></li>
+      </ul>
+    </div>
+    <div class="card accent-top-green">
+      <div class="card-label green">The Off-Exchange Settlement Solution</div>
+      <h4>Assets stay in Custody; credit mirrors to the exchange</h4>
+      <ul class="blist" style="margin-top:4px;">
+        <li>Assets remain in independent custody (cold/hot wallets) at all times</li>
+        <li>Equivalent <strong>credit lines</strong> are mirrored to exchanges for order placement</li>
+        <li>P&amp;L settled periodically on a net basis — only the difference is transferred</li>
+        <li>Exchange bankruptcy &rarr; assets remain in custody, completely unaffected</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th class="th-blue">Traditional Pre-Deposit Model</th>
+          <th class="th-green">Off-Exchange Settlement Model</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Asset Custodian</td>
+          <td class="v-blue">Exchange (centralized risk)</td>
+          <td class="v-green">Independent custodian (risk isolated)</td>
+        </tr>
+        <tr>
+          <td>Counterparty Risk</td>
+          <td><span class="chip c-red">High</span> Exchange bankruptcy/hack = loss</td>
+          <td><span class="chip c-green">Low</span> Assets never enter the exchange</td>
+        </tr>
+        <tr>
+          <td>Settlement Method</td>
+          <td class="v-blue">Real-time on-chain transfer per trade</td>
+          <td class="v-green">Periodic net settlement; only differences transferred</td>
+        </tr>
+        <tr>
+          <td>Capital Efficiency</td>
+          <td class="v-blue">Capital fragmented across exchanges; low utilization</td>
+          <td class="v-green">One pool of assets maps to multiple exchanges</td>
+        </tr>
+        <tr>
+          <td>Transparency</td>
+          <td class="v-blue">Depends on exchange internal ledger</td>
+          <td class="v-green">On-chain visible; fully transparent</td>
+        </tr>
+        <tr>
+          <td>Representative Products</td>
+          <td>Traditional exchange deposit</td>
+          <td>Fireblocks CVA / Copper ClearLoop / Ceffu MirrorX</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ══ 4. Value-Added Services ══ -->
+<div class="section">
+  <div class="sec-label"><span class="num">04</span> Value-Added Services</div>
+  <div class="sec-title">The Value-Added Service Ecosystem on Top of Custody</div>
+  <p class="sec-desc">Pure asset safekeeping is the foundational capability of custody. Leading providers are expanding custody into a more complete institutional digital asset service platform. The core logic: <strong>assets are already under custody — value-added services can be layered on with zero friction.</strong></p>
+
+  <div class="g4">
+    <div class="card-sm accent-top-teal">
+      <div class="card-label teal">Staking</div>
+      <h4>Staking Yield</h4>
+      <p>Custodied assets participate directly in PoS chain block validation staking without leaving custody, earning on-chain rewards (ETH, SOL, ADA, etc.). The custodian handles node operations and reward distribution.</p>
+    </div>
+    <div class="card-sm accent-top-gold">
+      <div class="card-label gold">Prime Brokerage</div>
+      <h4>Institutional Lending &amp; Leverage</h4>
+      <p>Using custodied assets as collateral, prime services include secured/unsecured lending and margin financing — allowing institutions to access liquidity without selling their assets.</p>
+    </div>
+    <div class="card-sm accent-top-blue">
+      <div class="card-label blue">Tokenization</div>
+      <h4>Asset Tokenization</h4>
+      <p>Issuing traditional assets (bonds, equities, real estate, etc.) as on-chain tokens. The custodian handles safekeeping of the underlying assets and smart contract lifecycle management (core of the RWA sector).</p>
+    </div>
+    <div class="card-sm accent-top-purple">
+      <div class="card-label purple">Escrow</div>
+      <h4>Escrow Settlement</h4>
+      <p>In OTC trades, investment rounds, M&amp;A, and similar transactions, an independent custodian acts as a neutral third party to hold funds and release them automatically upon satisfaction of conditions — eliminating counterparty trust issues.</p>
+    </div>
+    <div class="card-sm accent-top-green">
+      <div class="card-label green">Off-Exchange Settlement</div>
+      <h4>Off-Exchange Network</h4>
+      <p>As described above — mapping custodied assets to exchange credit lines so institutions can trade without pre-depositing. Assets continue generating returns while remaining in custody.</p>
+    </div>
+    <div class="card-sm accent-top-teal">
+      <div class="card-label teal">Proof of Reserves</div>
+      <h4>PoR Attestation</h4>
+      <p>Providing on-chain reserve asset attestation for exchanges, stablecoin issuers, and similar entities — cryptographically proving to the public or auditors that custodied assets match liabilities (e.g. Ceffu MirrorRSV).</p>
+    </div>
+    <div class="card-sm accent-top-gold">
+      <div class="card-label gold">DeFi Access</div>
+      <h4>On-Chain Protocol Interaction</h4>
+      <p>Allowing institutional custodied assets to participate in DeFi protocols (liquidity mining, lending protocols, etc.) under full security policy controls — accessing on-chain yield opportunities within a compliant framework.</p>
+    </div>
+    <div class="card-sm accent-top-blue">
+      <div class="card-label blue">Stablecoin Infrastructure</div>
+      <h4>Issuance &amp; Payments</h4>
+      <p>Providing secure custody for stablecoin reserve assets, plus full-stack infrastructure for stablecoin issuance, burning, cross-chain settlement, and payment compliance (a key focus area for Fireblocks).</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ 5. Risk Management ══ -->
+<div class="section">
+  <div class="sec-label"><span class="num">05</span> Risk Management</div>
+  <div class="sec-title">Core Risks and Control Mechanisms in Custody</div>
+  <p class="sec-desc">Custody services face multiple risk categories. Leading providers manage them through a three-layered system of technology, process, and insurance.</p>
+
+  <div class="g2" style="margin-bottom:14px;">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Risk Type</th>
+            <th>Primary Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--red);">External Hacking</td>
+            <td>MPC key sharding + cold storage isolation + network security monitoring</td>
+          </tr>
+          <tr>
+            <td style="color:var(--red);">Insider Theft</td>
+            <td>Multi-sig approval workflow + segregation of duties + operation audit logs</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gold);">Key Loss / Destruction</td>
+            <td>Geographically isolated multi-backups + disaster recovery plan + shard reconstruction</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gold);">Erroneous Transactions</td>
+            <td>Whitelist addresses + amount thresholds + multi-level approval + time locks</td>
+          </tr>
+          <tr>
+            <td style="color:var(--blue);">Compliance Violations</td>
+            <td>Real-time AML screening + on-chain address blacklists + Travel Rule compliance</td>
+          </tr>
+          <tr>
+            <td style="color:var(--blue);">Custodian Bankruptcy</td>
+            <td>Segregated assets + independent bankruptcy-remote legal structure</td>
+          </tr>
+          <tr>
+            <td style="color:var(--purple);">Smart Contract Vulnerabilities</td>
+            <td>Code audits + restricted DeFi interactions + strategy whitelisting</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-label red">Policy Engine — Transaction Policy Engine</div>
+        <h4>The automated core of risk control</h4>
+        <p>A key capability of modern custody is the <strong>Policy Engine</strong>, which allows granular transaction authorization rules:</p>
+        <ul class="blist" style="margin-top:10px;">
+          <li>Address whitelist: transfers only permitted to pre-approved addresses</li>
+          <li>Amount thresholds: transactions above limits automatically escalate for higher approval</li>
+          <li>Role permissions: Viewer / Operator / Admin tiered access</li>
+          <li>Time locks: delayed execution windows for large transactions</li>
+          <li>Multi-authorization: N-of-M approvers required to confirm</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-label gold">Legal Protection of Asset Segregation</div>
+        <h4>Protection in the event of custodian bankruptcy</h4>
+        <p>In institutional custody, client assets are held in <strong>dedicated on-chain addresses</strong> and legally segregated from the custodian's own assets. Most jurisdictions hold that in the event of custodian bankruptcy, custodied assets are client property and excluded from the bankruptcy estate.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ 6. Business Model ══ -->
+<div class="section">
+  <div class="sec-label"><span class="num">06</span> Business Model</div>
+  <div class="sec-title">Custody Revenue Models &amp; Competitive Landscape</div>
+  <p class="sec-desc">Custody is a <strong>high fixed-cost, strong economies-of-scale</strong> business. Fee structures have evolved from simple safekeeping fees toward comprehensive service fees as the industry matures.</p>
+
+  <div class="g3" style="margin-bottom:14px;">
+    <div class="card-sm accent-top-gold">
+      <div class="card-label gold">Custody Fee (AUC-based)</div>
+      <h4>Charged on assets under custody</h4>
+      <p>An annual fee charged as a percentage of Assets Under Custody (AUC) — typically <strong>10&ndash;50 bps/year</strong>. The most fundamental fee structure. Unit cost decreases as scale grows.</p>
+    </div>
+    <div class="card-sm accent-top-blue">
+      <div class="card-label blue">Transaction / Settlement Fee</div>
+      <h4>Charged on trading volume</h4>
+      <p>A fixed fee or percentage of transaction value per withdrawal or on-chain transaction. Off-exchange settlement services are also typically charged by settlement volume — e.g. Copper ClearLoop's settlement network fee.</p>
+    </div>
+    <div class="card-sm accent-top-teal">
+      <div class="card-label teal">Value-Added Service Fee</div>
+      <h4>Staking / Lending / Others</h4>
+      <p>Staking services take a percentage of staking rewards (typically <strong>10&ndash;20%</strong> split); lending services earn interest spread; tokenization, escrow, and other specialized services are charged per project.</p>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th class="th-gold">Pure Custody Platform</th>
+          <th class="th-blue">Custody + Prime</th>
+          <th class="th-green">Custody + Full-Stack Infrastructure</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Representative</td>
+          <td class="v-gold">Ceffu (Binance ecosystem focus)</td>
+          <td class="v-blue">Copper (Prime + ClearLoop)</td>
+          <td class="v-green">Fireblocks (platform expansion)</td>
+        </tr>
+        <tr>
+          <td>Core Revenue</td>
+          <td>Custody fee + MirrorX settlement fee</td>
+          <td>Custody fee + lending spread + settlement network fee</td>
+          <td>SaaS platform fee + transaction fee + value-added services</td>
+        </tr>
+        <tr>
+          <td>Client Stickiness</td>
+          <td>Deep lock-in to Binance ecosystem</td>
+          <td>Prime services create strong dependency</td>
+          <td>API/SDK integration + full workflow lock-in</td>
+        </tr>
+        <tr>
+          <td>Moat</td>
+          <td>Exclusive Binance liquidity access</td>
+          <td>ClearLoop network effects</td>
+          <td>Ecosystem + developer community</td>
+        </tr>
+        <tr>
+          <td>Scaling Path</td>
+          <td>Horizontal expansion to more exchanges</td>
+          <td>Deepen Prime service capabilities</td>
+          <td>M&amp;A (TRES Finance, Dynamic)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ══ Summary ══ -->
+<div class="section">
+  <div class="sec-label"><span class="num">Summary</span> Key Characteristics</div>
+  <div class="sec-title">Five Core Characteristics of Crypto Custody</div>
+
+  <div class="g2">
+    <div class="card accent-top-gold">
+      <div class="card-label gold">&#x2460; Private Key = Asset</div>
+      <h4>The fundamental technical difference</h4>
+      <p>Unlike traditional financial custody, crypto asset custody is fundamentally about private key management. The widespread adoption of MPC technology has solved the single-point-of-failure problem and become the industry's technical foundation. <strong>No private key, no asset</strong> — the reliability of custody technology is the existential line of the business.</p>
+    </div>
+    <div class="card accent-top-blue">
+      <div class="card-label blue">&#x2461; The Eternal Tension: Security vs Liquidity</div>
+      <h4>Cold-hot architecture is inherently a trade-off</h4>
+      <p>Cold storage is the most secure but least liquid; hot wallets are flexible but higher-risk. <strong>Off-exchange settlement</strong> is the industry's most important innovation for resolving this tension — assets remain in cold storage, but liquidity can be released to exchanges through credit mapping.</p>
+    </div>
+    <div class="card accent-top-green">
+      <div class="card-label green">&#x2462; Compliance Is the Entry Ticket</div>
+      <h4>Licenses and certifications are prerequisites for institutional clients</h4>
+      <p>Banks, funds, and other regulated entities are <strong>legally required to use licensed custodians</strong>. SOC 2 Type 2, ISO 27001, and local regulatory licenses are the baseline for serving institutional clients — and a natural moat for leading players. As regulation tightens, compliance costs form structural barriers.</p>
+    </div>
+    <div class="card accent-top-purple">
+      <div class="card-label purple">&#x2463; Custody Is the Anchor for Value-Added Services</div>
+      <h4>Assets in custody can stack value</h4>
+      <p>Staking, lending, off-exchange settlement, DeFi access, tokenization — all value-added services presuppose a custody relationship. Custodians hold <strong>control over assets</strong> and are naturally positioned to expand upward into value-added services. This is the core logic behind platform-ization of the business.</p>
+    </div>
+    <div class="card accent-top-teal">
+      <div class="card-label teal">&#x2464; Network Effects Drive Scale Moats</div>
+      <h4>More connected exchanges = more value</h4>
+      <p>The more exchanges connected to an off-exchange settlement network (e.g. ClearLoop), the greater the value to institutional clients. The more institutions in the network, the higher the efficiency of intra-network transfers. <strong>Scale is the moat</strong> — first-mover advantage is significant and difficult for newcomers to overcome.</p>
+    </div>
+    <div class="card" style="background: var(--bg); border: 1px solid var(--bd2);">
+      <div class="card-label gold">Industry Trend</div>
+      <h4>Custody &rarr; Digital Asset Operating System</h4>
+      <p>The industry is evolving from pure safekeeping toward a <strong>full-stack infrastructure platform</strong>: Fireblocks' acquisition-led expansion, Copper's Prime deepening, Ceffu's Binance ecosystem integration — all signal that pure custody is being absorbed as one module within a larger platform, rather than remaining the end destination.</p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-note">Sources: Fireblocks.com &middot; Copper.co &middot; Ceffu.com &middot; 2025&ndash;2026 &middot; For research reference only</div>
+  <div style="display:flex; gap:6px;">
+    <span class="chip c-gold">MPC</span>
+    <span class="chip c-blue">Off-Exchange</span>
+    <span class="chip c-green">Compliance</span>
+    <span class="chip c-purple">Prime</span>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
