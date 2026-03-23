@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bybit Loan Products Overview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #12151c;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --gold: #f5a623;
+    --gold-dim: rgba(245,166,35,0.15);
+    --blue: #4a9eff;
+    --blue-dim: rgba(74,158,255,0.12);
+    --green: #2ecc8a;
+    --green-dim: rgba(46,204,138,0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --red: #ff5f6d;
+    --red-dim: rgba(255,95,109,0.12);
+    --text: #e8eaf0;
+    --text-dim: #7a8099;
+    --text-muted: #4a5068;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(74,158,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,158,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: var(--gold-dim);
+    border: 1px solid rgba(245,166,35,0.3);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold) 60%, #ff8c42 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .header p {
+    color: var(--text-dim);
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── CONCEPTS SECTION ── */
+  .concepts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+
+  @media (max-width: 640px) { .concepts { grid-template-columns: 1fr; } }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .concept-card:hover { border-color: rgba(74,158,255,0.4); }
+
+  .concept-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .concept-card.ltv::before { background: linear-gradient(90deg, var(--gold), transparent); }
+  .concept-card.mmr::before { background: linear-gradient(90deg, var(--blue), transparent); }
+
+  .concept-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-bottom: 14px;
+  }
+  .ltv .concept-tag { background: var(--gold-dim); color: var(--gold); }
+  .mmr .concept-tag { background: var(--blue-dim); color: var(--blue); }
+
+  .concept-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .concept-card p {
+    color: var(--text-dim);
+    font-size: 13.5px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+  .formula-box .highlight { color: var(--gold); font-weight: 500; }
+  .formula-box .highlight-blue { color: var(--blue); font-weight: 500; }
+
+  /* ── THRESHOLD BARS ── */
+  .threshold-section {
+    margin-bottom: 56px;
+  }
+
+  .threshold-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) { .threshold-grid { grid-template-columns: 1fr; } }
+
+  .threshold-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .threshold-card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .bar-track {
+    position: relative;
+    height: 8px;
+    background: var(--bg);
+    border-radius: 4px;
+    margin-bottom: 24px;
+    overflow: visible;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .thresholds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .threshold-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: 8px;
+    border-left: 3px solid transparent;
+    font-size: 13px;
+  }
+  .threshold-item .pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 48px;
+    white-space: nowrap;
+  }
+  .threshold-item .desc { color: var(--text-dim); line-height: 1.5; }
+
+  .t-warn  { border-left-color: var(--gold); }
+  .t-alert { border-left-color: #ff9f43; }
+  .t-danger{ border-left-color: var(--red); }
+
+  .t-warn  .pct { color: var(--gold); }
+  .t-alert .pct { color: #ff9f43; }
+  .t-danger .pct { color: var(--red); }
+
+  /* LTV visual bar */
+  .ltv-bar {
+    position: relative;
+    height: 36px;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    display: flex;
+  }
+  .ltv-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    transition: opacity 0.3s;
+  }
+  .ltv-label-row {
+    display: flex;
+    margin-bottom: 20px;
+  }
+  .ltv-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ── PRODUCT CARDS ── */
+  .products-section { margin-bottom: 56px; }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 800px) { .product-grid { grid-template-columns: 1fr; } }
+
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  }
+  .product-card.uta:hover  { border-color: rgba(46,204,138,0.4); }
+  .product-card.crypto:hover { border-color: rgba(74,158,255,0.4); }
+  .product-card.inst:hover  { border-color: rgba(245,166,35,0.4); }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .product-card.uta::before    { background: linear-gradient(90deg, var(--green), transparent); }
+  .product-card.crypto::before { background: linear-gradient(90deg, var(--blue), transparent); }
+  .product-card.inst::before   { background: linear-gradient(90deg, var(--gold), transparent); }
+
+  .product-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+  .uta .product-icon    { background: var(--green-dim); }
+  .crypto .product-icon { background: var(--blue-dim); }
+  .inst .product-icon   { background: var(--gold-dim); }
+
+  .product-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.2px;
+  }
+  .product-card .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .spec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .spec-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .spec-item:last-child { border-bottom: none; }
+  .spec-key { color: var(--text-muted); }
+  .spec-val {
+    font-weight: 500;
+    text-align: right;
+    max-width: 55%;
+  }
+  .uta    .spec-val { color: var(--green); }
+  .crypto .spec-val { color: var(--blue); }
+  .inst   .spec-val { color: var(--gold); }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+  }
+  .uta    .tag { background: var(--green-dim); color: var(--green); }
+  .crypto .tag { background: var(--blue-dim);  color: var(--blue); }
+  .inst   .tag { background: var(--gold-dim);  color: var(--gold); }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-section { margin-bottom: 56px; }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  .compare-table thead tr {
+    background: var(--surface2);
+  }
+
+  .compare-table th {
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .compare-table th:first-child { color: var(--text-muted); font-weight: 400; font-family: 'DM Mono', monospace; font-size: 11px; }
+  .compare-table th.col-uta    { color: var(--green); }
+  .compare-table th.col-crypto { color: var(--blue); }
+  .compare-table th.col-inst   { color: var(--gold); }
+
+  .compare-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    line-height: 1.5;
+  }
+  .compare-table tbody tr:last-child td { border-bottom: none; }
+  .compare-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .compare-table td:first-child {
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .compare-table td.col-uta    .val { color: var(--green); }
+  .compare-table td.col-crypto .val { color: var(--blue); }
+  .compare-table td.col-inst   .val { color: var(--gold); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .badge-green  { background: var(--green-dim);  color: var(--green); }
+  .badge-blue   { background: var(--blue-dim);   color: var(--blue); }
+  .badge-gold   { background: var(--gold-dim);   color: var(--gold); }
+  .badge-red    { background: var(--red-dim);    color: var(--red); }
+  .badge-muted  { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+
+  /* ── INTEREST SECTION ── */
+  .interest-section { margin-bottom: 56px; }
+
+  .interest-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) { .interest-grid { grid-template-columns: 1fr; } }
+
+  .interest-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .interest-card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .interest-card .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 16px;
+  }
+  .interest-formula {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    line-height: 2;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .interest-formula .em { color: var(--gold); }
+  .interest-formula .em-blue { color: var(--blue); }
+
+  .example-box {
+    background: rgba(245,166,35,0.05);
+    border: 1px solid rgba(245,166,35,0.15);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .example-box .result {
+    color: var(--green);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up {
+    animation: fadeUp 0.6s ease both;
+  }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header fade-up">
+    <div class="header-badge">Bybit Loan Product Documentation</div>
+    <h1>Loan Types Overview &amp; Comparison</h1>
+    <p>UTA Account Loan &nbsp;&middot;&nbsp; Crypto Loans &nbsp;&middot;&nbsp; Institutional Loan</p>
+  </div>
+
+  <!-- CONCEPTS: LTV & MMR -->
+  <div class="section-title fade-up delay-1">Core Concepts</div>
+  <div class="concepts fade-up delay-1">
+
+    <div class="concept-card ltv">
+      <div class="concept-tag">LTV &mdash; Loan to Value</div>
+      <h3>Loan-to-Value Ratio (LTV)</h3>
+      <p>LTV measures the ratio of your <strong>outstanding loan</strong> to the <strong>total value of your collateral</strong>. The higher the LTV, the greater the risk. When the liquidation threshold is reached, the system will force-close positions. Primarily used for risk management in <strong>Crypto Loans</strong> and <strong>Institutional Loans</strong>.</p>
+      <div class="formula-box">
+        <span class="highlight">LTV</span> = (Outstanding Principal + Outstanding Interest) &divide; Total Collateral Value<br>
+        <span style="color:var(--text-muted);font-size:11px;">Example: Loan 60,000 USDT / Collateral value 75,000 USDT &rarr; LTV = <span class="highlight">80%</span></span>
+      </div>
+    </div>
+
+    <div class="concept-card mmr">
+      <div class="concept-tag">MMR &mdash; Maintenance Margin Rate</div>
+      <h3>Maintenance Margin Rate (MMR)</h3>
+      <p>MMR is the ratio of <strong>maintenance margin</strong> to <strong>account equity</strong>, reflecting the risk level of UTA derivative positions. When MMR reaches 100%, the system triggers auto-repayment or liquidation. Primarily used for derivatives risk management in <strong>UTA accounts</strong>.</p>
+      <div class="formula-box">
+        <span class="highlight-blue">MMR</span> = Maintenance Margin &divide; Account Equity<br>
+        Equity = Wallet Balance + Perpetual/Delivery Unrealized PnL + Option Value<br>
+        <span style="color:var(--text-muted);font-size:11px;">MMR &ge; 100% &rarr; System triggers <span class="highlight-blue">auto-repayment or liquidation</span></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- THRESHOLD BARS -->
+  <div class="threshold-section fade-up delay-2">
+    <div class="section-title">Risk Threshold Comparison</div>
+    <div class="threshold-grid">
+
+      <!-- LTV Thresholds -->
+      <div class="threshold-card">
+        <h4><span class="dot" style="background:var(--gold)"></span>LTV Risk Thresholds (Crypto Loans / Institutional Loan)</h4>
+        <div class="ltv-bar">
+          <div class="ltv-seg" style="width:80%;background:linear-gradient(90deg,rgba(46,204,138,0.3),rgba(255,159,67,0.4));color:var(--text-dim);">Safe Zone</div>
+          <div class="ltv-seg" style="width:5%;background:rgba(255,159,67,0.5);color:#ff9f43;">85</div>
+          <div class="ltv-seg" style="width:7%;background:rgba(255,95,109,0.4);color:var(--red);">90&ndash;92</div>
+          <div class="ltv-seg" style="width:8%;background:rgba(255,95,109,0.7);color:#fff;font-weight:700;">Liq.</div>
+        </div>
+        <div class="thresholds-list">
+          <div class="threshold-item t-warn">
+            <span class="pct">&ge; 80%</span>
+            <span class="desc">Collateral transfer out of account is prohibited (Institutional Loan)</span>
+          </div>
+          <div class="threshold-item t-alert">
+            <span class="pct">&ge; 85%</span>
+            <span class="desc">Position-increasing trades restricted (spot buy, open long); margin call notification triggered (Crypto Loans)</span>
+          </div>
+          <div class="threshold-item t-danger">
+            <span class="pct">&ge; 90%</span>
+            <span class="desc">Institutional Loan triggers forced repayment and liquidation process</span>
+          </div>
+          <div class="threshold-item t-danger">
+            <span class="pct">&ge; 92%</span>
+            <span class="desc">Crypto Loans triggers liquidation; 2% liquidation fee charged</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MMR Thresholds -->
+      <div class="threshold-card">
+        <h4><span class="dot" style="background:var(--blue)"></span>MMR Risk Thresholds (UTA Account Loan)</h4>
+        <div class="ltv-bar">
+          <div class="ltv-seg" style="width:85%;background:linear-gradient(90deg,rgba(74,158,255,0.2),rgba(255,159,67,0.3));color:var(--text-dim);">Safe Zone</div>
+          <div class="ltv-seg" style="width:15%;background:rgba(255,95,109,0.6);color:#fff;font-weight:700;">&ge;100% Liq.</div>
+        </div>
+        <div class="thresholds-list">
+          <div class="threshold-item t-warn">
+            <span class="pct">100%</span>
+            <span class="desc">Borrowing limit reached: system sends email alert; auto-repayment triggered within 24 hours or before MMR hits 200%</span>
+          </div>
+          <div class="threshold-item t-danger">
+            <span class="pct">MMR &ge; 100%</span>
+            <span class="desc">Auto-repayment triggered; system converts other margin assets to repay the borrowed currency; 2% fee charged</span>
+          </div>
+          <div class="threshold-item t-danger">
+            <span class="pct">Still &ge; 100% after repayment</span>
+            <span class="desc">Derivative position liquidation initiated; target is to bring MMR back to the 85%&ndash;90% range</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:10px 12px;background:var(--blue-dim);border-radius:8px;font-size:12px;color:var(--blue);">
+          Interest-free range: Non-VIP users &mdash; USDT unrealized loss interest-free up to 30,000; VIP 1-3: 50,000; VIP 4+: 70,000
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRODUCT CARDS -->
+  <div class="products-section fade-up delay-3">
+    <div class="section-title">Three Loan Products</div>
+    <div class="product-grid">
+
+      <div class="product-card uta">
+        <div class="product-icon">&#9889;</div>
+        <h3>UTA Account Loan</h3>
+        <div class="subtitle">UNIFIED TRADING ACCOUNT</div>
+        <div class="spec-list">
+          <div class="spec-item">
+            <span class="spec-key">Target Users</span>
+            <span class="spec-val">UTA Account Users</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Account Type</span>
+            <span class="spec-val">Unified Trading Account</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Borrowing Method</span>
+            <span class="spec-val">Manual / Auto-triggered</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Term Type</span>
+            <span class="spec-val">Flexible + Fixed Term</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Fixed Terms</span>
+            <span class="spec-val">7/14/30/60/90/180 days</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Risk Metric</span>
+            <span class="spec-val">MMR (Maintenance Margin Rate)</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Liquidation Trigger</span>
+            <span class="spec-val">MMR &ge; 100%</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Min. Loan</span>
+            <span class="spec-val">No specific requirement</span>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag">Interest-free Zone</span>
+          <span class="tag">Auto Borrow</span>
+          <span class="tag">Derivatives</span>
+          <span class="tag">Options</span>
+        </div>
+      </div>
+
+      <div class="product-card crypto">
+        <div class="product-icon">&#128274;</div>
+        <h3>Crypto Loans</h3>
+        <div class="subtitle">CRYPTO LENDING (RETAIL)</div>
+        <div class="spec-list">
+          <div class="spec-item">
+            <span class="spec-key">Target Users</span>
+            <span class="spec-val">All Verified Users</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Account Type</span>
+            <span class="spec-val">Funding Account</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Borrowing Method</span>
+            <span class="spec-val">Self-service (P2P Matching)</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Term Type</span>
+            <span class="spec-val">Flexible + Fixed Rate</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Fixed Terms</span>
+            <span class="spec-val">7/30/90/180 days</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Risk Metric</span>
+            <span class="spec-val">LTV (Loan-to-Value)</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Initial LTV</span>
+            <span class="spec-val">80%</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Liquidation Trigger</span>
+            <span class="spec-val">LTV &ge; 92%</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Min. Loan</span>
+            <span class="spec-val">1,000 USDT</span>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag">Over-collateralized</span>
+          <span class="tag">P2P Matching</span>
+          <span class="tag">Auto-convert Flexible</span>
+        </div>
+      </div>
+
+      <div class="product-card inst">
+        <div class="product-icon">&#127963;&#65039;</div>
+        <h3>Institutional Loan</h3>
+        <div class="subtitle">INSTITUTIONAL LOAN</div>
+        <div class="spec-list">
+          <div class="spec-item">
+            <span class="spec-key">Target Users</span>
+            <span class="spec-val">Institutional Clients</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Account Type</span>
+            <span class="spec-val">Unified Trading Account (UTA)</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Application</span>
+            <span class="spec-val">Contact Institutional Manager</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Max Leverage</span>
+            <span class="spec-val">5x</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Loan Currency</span>
+            <span class="spec-val">USDT / USDC</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Risk Metric</span>
+            <span class="spec-val">LTV (Risk Unit)</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Liquidation Trigger</span>
+            <span class="spec-val">LTV &ge; 90%</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Min. Loan</span>
+            <span class="spec-val">1,000,000 USDT</span>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag">Negotiated Rate</span>
+          <span class="tag">Interest-free Promo</span>
+          <span class="tag">Risk Unit</span>
+          <span class="tag">OTC</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="compare-section fade-up delay-4">
+    <div class="section-title">Detailed Comparison</div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th class="col-uta">&#9889; UTA Account Loan</th>
+          <th class="col-crypto">&#128274; Crypto Loans</th>
+          <th class="col-inst">&#127963;&#65039; Institutional Loan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Target Users</td>
+          <td class="col-uta"><span class="badge badge-green">UTA Account Users</span></td>
+          <td class="col-crypto"><span class="badge badge-blue">All Verified Users</span></td>
+          <td class="col-inst"><span class="badge badge-gold">Institutional Clients Only</span></td>
+        </tr>
+        <tr>
+          <td>Rate Type</td>
+          <td class="col-uta"><div class="val">Flexible Floating / Fixed Term</div></td>
+          <td class="col-crypto"><div class="val">Flexible Floating / Fixed Rate Lock</div></td>
+          <td class="col-inst"><div class="val">Negotiated OTC Pricing</div></td>
+        </tr>
+        <tr>
+          <td>Interest Accrual</td>
+          <td class="col-uta"><div class="val">Flexible: hourly</div></td>
+          <td class="col-crypto"><div class="val">Flexible: hourly; Fixed: pre-deducted</div></td>
+          <td class="col-inst"><div class="val">As per contract</div></td>
+        </tr>
+        <tr>
+          <td>Borrow Trigger</td>
+          <td class="col-uta"><div class="val">Manual or system auto-triggered</div></td>
+          <td class="col-crypto"><div class="val">User-initiated application</div></td>
+          <td class="col-inst"><div class="val">Contact account manager to apply</div></td>
+        </tr>
+        <tr>
+          <td>Min. Loan Amount</td>
+          <td class="col-uta"><span class="badge badge-muted">No specific requirement</span></td>
+          <td class="col-crypto"><span class="badge badge-blue">1,000 USDT</span></td>
+          <td class="col-inst"><span class="badge badge-gold">1,000,000 USDT</span></td>
+        </tr>
+        <tr>
+          <td>Risk Metric</td>
+          <td class="col-uta"><span class="badge badge-blue">MMR Maintenance Margin Rate</span></td>
+          <td class="col-crypto"><span class="badge badge-gold">LTV Loan-to-Value Ratio</span></td>
+          <td class="col-inst"><span class="badge badge-gold">LTV Loan-to-Value (Risk Unit)</span></td>
+        </tr>
+        <tr>
+          <td>Liquidation Trigger</td>
+          <td class="col-uta"><span class="badge badge-red">MMR &ge; 100%</span></td>
+          <td class="col-crypto"><span class="badge badge-red">LTV &ge; 92%</span></td>
+          <td class="col-inst"><span class="badge badge-red">LTV &ge; 90%</span></td>
+        </tr>
+        <tr>
+          <td>Liquidation Fee</td>
+          <td class="col-uta"><div class="val">2% (upon auto-repayment)</div></td>
+          <td class="col-crypto"><div class="val">2%</div></td>
+          <td class="col-inst"><div class="val">2% (settlement fee)</div></td>
+        </tr>
+        <tr>
+          <td>Interest-free Mechanism</td>
+          <td class="col-uta"><span class="badge badge-green">&#10003; Unrealized loss on derivatives</span></td>
+          <td class="col-crypto"><span class="badge badge-muted">&#10007; None</span></td>
+          <td class="col-inst"><span class="badge badge-gold">&#10003; During promotional period</span></td>
+        </tr>
+        <tr>
+          <td>Tradable Products</td>
+          <td class="col-uta"><div class="val">Spot, Derivatives, Options</div></td>
+          <td class="col-crypto"><div class="val">Spot, Derivatives</div></td>
+          <td class="col-inst"><div class="val">Spot, Perpetual, Futures, Options, OTC</div></td>
+        </tr>
+        <tr>
+          <td>Multi-account Management</td>
+          <td class="col-uta"><div class="val">Main + sub-accounts share limit</div></td>
+          <td class="col-crypto"><div class="val">Independent accounts</div></td>
+          <td class="col-inst"><div class="val">Risk Unit (multi-UID binding)</div></td>
+        </tr>
+        <tr>
+          <td>Application Method</td>
+          <td class="col-uta"><div class="val">Self-service on platform</div></td>
+          <td class="col-crypto"><div class="val">Self-service (P2P matching)</div></td>
+          <td class="col-inst"><div class="val">Email institutional account manager</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- INTEREST FORMULAS -->
+  <div class="interest-section fade-up delay-4">
+    <div class="section-title">Interest Calculation Formulas</div>
+    <div class="interest-grid">
+
+      <div class="interest-card">
+        <h4>UTA Flexible Rate</h4>
+        <div class="sub">FLEXIBLE RATE &mdash; HOURLY</div>
+        <div class="interest-formula">
+          Hourly Interest = <span class="em">Loan Amount</span> &times; <span class="em">Hourly Rate</span><br>
+          Hourly Rate = Annual Rate &divide; 365 &divide; 24
+        </div>
+        <div class="example-box">
+          Example: Loan 10,000 USDT, annual rate 5%<br>
+          Hourly Interest = 10,000 &times; 5% &divide; 365 &divide; 24 = <span class="result">0.05708 USDT/hr</span>
+        </div>
+      </div>
+
+      <div class="interest-card">
+        <h4>UTA Fixed Term Rate</h4>
+        <div class="sub">FIXED TERM &mdash; PRE-DEDUCTED</div>
+        <div class="interest-formula">
+          Total Interest = (<span class="em">Loan Amount</span> &times; <span class="em">Rate</span> &divide; 365) &times; <span class="em">Term (days)</span><br>
+          Interest is deducted upfront at disbursement
+        </div>
+        <div class="example-box">
+          Example: Loan 5,000 USDT, rate 4%, term 7 days<br>
+          Total Interest = (5,000 &times; 4% &divide; 365) &times; 7 = <span class="result">3.836 USDT</span>
+        </div>
+      </div>
+
+      <div class="interest-card">
+        <h4>Penalty Interest (Over Limit)</h4>
+        <div class="sub">PENALTY INTEREST &mdash; OVER LIMIT</div>
+        <div class="interest-formula">
+          Hourly Penalty = <span class="em">Loan Amount</span> &times; <span class="em">Hourly Rate</span> &times; <span class="em">(Utilization Rate)&sup3;</span><br>
+          Utilization Rate = Loan Amount &divide; Max Borrowing Limit
+        </div>
+        <div class="example-box">
+          Example: Loan 3,000,000 USDT, limit 2,500,000, rate 0.0001%/hr<br>
+          Utilization = 120%, Penalty = 3,000,000 &times; 0.0001% &times; 1.2&sup3; = <span class="result">5.184 USDT/hr</span>
+        </div>
+      </div>
+
+      <div class="interest-card">
+        <h4>LTV Calculation (Institutional Loan)</h4>
+        <div class="sub">INSTITUTIONAL LOAN LTV</div>
+        <div class="interest-formula">
+          LTV = (<span class="em-blue">Outstanding Principal</span> + <span class="em-blue">Outstanding Interest</span>) &divide; <span class="em-blue">Total Collateral Value</span><br>
+          Total Assets = Sum of all UID equities (excl. Cross Margin long option value)
+        </div>
+        <div class="example-box">
+          Example: Loan 60,000 USDT, total collateral value 75,000 USDT<br>
+          LTV = 60,000 &divide; 75,000 = <span class="result">80% (transfer restriction threshold reached)</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    Source: Bybit Official Documentation &nbsp;&middot;&nbsp; December 2025 &nbsp;&middot;&nbsp; For reference only &mdash; refer to Bybit's latest official rules
+  </div>
+
+</div>
+</body>
+</html>
